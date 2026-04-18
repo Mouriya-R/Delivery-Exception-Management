@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delivery Exception Management – GreyAtom Logistics</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===== TOP HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-logo">&#9650;</span>
+        <div>
+          <span class="brand-name">GreyAtom Logistics</span>
+          <span class="brand-sub">Operations Control Centre</span>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span id="live-clock" class="live-clock"></span>
+        <span class="env-badge">INTERNAL TOOL</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-layout">
+
+    <!-- ===== STATS BAR ===== -->
+    <section class="stats-bar">
+      <div class="stat-card">
+        <span class="stat-value" id="stat-total">0</span>
+        <span class="stat-label">Total Exceptions</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-card">
+        <span class="stat-value open" id="stat-open">0</span>
+        <span class="stat-label">Open</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-card">
+        <span class="stat-value resolved" id="stat-resolved">0</span>
+        <span class="stat-label">Resolved</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-card">
+        <span class="stat-value high" id="stat-high">0</span>
+        <span class="stat-label">High Priority</span>
+      </div>
+    </section>
+
+    <!-- ===== TWO-COLUMN LAYOUT ===== -->
+    <div class="content-grid">
+
+      <!-- LEFT: FORM PANEL -->
+      <aside class="form-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Log Exception</h2>
+          <p class="panel-desc">Report a new delivery issue to the operations queue.</p>
+        </div>
+
+        <form id="exception-form" novalidate>
+
+          <div class="form-group">
+            <label for="delivery-id">Delivery ID <span class="req">*</span></label>
+            <input type="text" id="delivery-id" placeholder="e.g. DLV-20480" />
+            <span class="error-msg" id="err-delivery-id">Delivery ID is required.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="customer-name">Customer Name <span class="req">*</span></label>
+            <input type="text" id="customer-name" placeholder="Full name" />
+            <span class="error-msg" id="err-customer-name">Customer name is required.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="issue-type">Issue Type <span class="req">*</span></label>
+            <div class="select-wrap">
+              <select id="issue-type">
+                <option value="">— Select issue —</option>
+                <option value="Address Not Found">Address Not Found</option>
+                <option value="Customer Not Available">Customer Not Available</option>
+                <option value="Payment Issue">Payment Issue</option>
+                <option value="Package Damaged">Package Damaged</option>
+              </select>
+            </div>
+            <span class="error-msg" id="err-issue-type">Please select an issue type.</span>
+          </div>
+
+          <div class="form-group">
+            <label>Priority <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-option low">
+                <input type="radio" name="priority" value="Low" />
+                <span class="radio-indicator"></span>
+                Low
+              </label>
+              <label class="radio-option medium">
+                <input type="radio" name="priority" value="Medium" />
+                <span class="radio-indicator"></span>
+                Medium
+              </label>
+              <label class="radio-option high">
+                <input type="radio" name="priority" value="High" />
+                <span class="radio-indicator"></span>
+                High
+              </label>
+            </div>
+            <span class="error-msg" id="err-priority">Please select a priority level.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Notes <span class="optional">(optional)</span></label>
+            <textarea id="notes" rows="3" placeholder="Additional context for the operations team…"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="submit-btn">
+            <span class="btn-icon">+</span> Log Exception
+          </button>
+
+          <div class="success-toast" id="success-toast">
+            <span class="toast-icon">✓</span> Exception logged successfully.
+          </div>
+
+        </form>
+      </aside>
+
+      <!-- RIGHT: DASHBOARD PANEL -->
+      <section class="dashboard-panel">
+
+        <div class="panel-header dashboard-header">
+          <div>
+            <h2 class="panel-title">Exceptions Dashboard</h2>
+            <p class="panel-desc">All active and resolved delivery exceptions.</p>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-group">
+              <label for="filter-type">Type</label>
+              <div class="select-wrap small">
+                <select id="filter-type">
+                  <option value="all">All Types</option>
+                  <option value="Address Not Found">Address Not Found</option>
+                  <option value="Customer Not Available">Customer Not Available</option>
+                  <option value="Payment Issue">Payment Issue</option>
+                  <option value="Package Damaged">Package Damaged</option>
+                </select>
+              </div>
+            </div>
+            <div class="filter-group">
+              <label for="filter-status">Status</label>
+              <div class="select-wrap small">
+                <select id="filter-status">
+                  <option value="all">All Status</option>
+                  <option value="Open">Open</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="exceptions-table" id="exceptions-table">
+            <thead>
+              <tr>
+                <th>Delivery ID</th>
+                <th>Customer</th>
+                <th>Issue Type</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="exceptions-tbody">
+              <!-- Rows injected by JS -->
+            </tbody>
+          </table>
+          <div class="empty-state" id="empty-state">
+            <span class="empty-icon">&#9711;</span>
+            <p>No exceptions logged yet.<br/>Use the form to report a delivery issue.</p>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>GreyAtom Logistics Pvt. Ltd. &nbsp;·&nbsp; Operations Tools v1.0 &nbsp;·&nbsp; Internal Use Only</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
